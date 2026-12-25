@@ -25,10 +25,11 @@ h1{font-size:20px;margin:0 0 16px}
 <p class="hint">開啟 Muse 後，貼上即可送出。若自動複製被瀏覽器擋下，請按上方按鈕再複製一次。</p>
 </main>
 <script>
+(function(){
 var params=new URLSearchParams(location.search);
 var text=params.get('text')||params.get('q')||params.get('query')||'';
 var box=document.getElementById('text');
-var status=document.getElementById('status');
+var statusEl=document.getElementById('status');
 box.textContent=text||'（沒有收到文字）';
 function syncCopy(){
 var ta=document.createElement('textarea');
@@ -42,18 +43,19 @@ document.body.removeChild(ta);
 return ok;
 }
 function copyText(){
-if(!text){status.textContent='沒有可複製的文字。';return;}
-if(syncCopy()){status.textContent='已複製到剪貼簿。';return;}
+if(!text){statusEl.textContent='沒有可複製的文字。';return;}
+if(syncCopy()){statusEl.textContent='已複製到剪貼簿。';return;}
 if(navigator.clipboard&&navigator.clipboard.writeText){
-status.textContent='正在複製…';
-navigator.clipboard.writeText(text).then(function(){status.textContent='已複製到剪貼簿。';}).catch(function(){status.textContent='自動複製失敗，請長按上方文字手動複製。';});
+statusEl.textContent='正在複製…';
+navigator.clipboard.writeText(text).then(function(){statusEl.textContent='已複製到剪貼簿。';}).catch(function(){statusEl.textContent='自動複製失敗，請長按上方文字手動複製。';});
 }else{
-status.textContent='自動複製失敗，請長按上方文字手動複製。';
+statusEl.textContent='自動複製失敗，請長按上方文字手動複製。';
 }
 }
 document.getElementById('copy').addEventListener('click',copyText);
 document.getElementById('open').addEventListener('click',copyText);
 copyText();
+})();
 </script>
 </body>
 </html>
