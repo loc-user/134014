@@ -5,24 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>複製選字並開啟 Muse</title>
 <style>
-body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:24px 16px;background:#f6f7f9;color:#1a1a1a}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:24px 16px;box-sizing:border-box;background:#f6f7f9;color:#1a1a1a;cursor:pointer}
 main{max-width:640px;margin:0 auto}
-h1{font-size:20px;margin:0 0 16px}
+#status{margin:0 2px 12px;color:#1e9e4a;font-size:16px;font-weight:600;min-height:24px}
 #text{background:#fff;border:1px solid #d8dce2;border-radius:12px;padding:16px;font-size:18px;line-height:1.6;white-space:pre-wrap;word-break:break-word;min-height:48px}
-#status{min-height:24px;margin:12px 2px;color:#256b3a;font-size:15px}
-.big{display:block;width:100%;box-sizing:border-box;text-align:center;text-decoration:none;background:#1a1a1a;color:#fff;font-size:20px;font-weight:700;padding:18px 16px;border-radius:14px;border:0;cursor:pointer}
-.sub{display:block;width:100%;box-sizing:border-box;margin-top:12px;text-align:center;background:#fff;color:#1a1a1a;font-size:17px;padding:14px 16px;border-radius:14px;border:1px solid #c9ced6;cursor:pointer}
-.hint{margin-top:16px;color:#5b6472;font-size:14px;line-height:1.6}
 </style>
 </head>
 <body>
 <main>
-<h1>選取的文字</h1>
+<p id="status" role="status">點畫面任意處，複製並開啟 Muse</p>
 <div id="text"></div>
-<p id="status" role="status"></p>
-<a class="big" id="open" href="https://muse.ai/chat">複製並開啟 Muse</a>
-<button class="sub" id="copy" type="button">只複製</button>
-<p class="hint">收到文字後會自動複製並開啟 Muse，貼上即可送出。若沒有自動跳轉或自動複製被瀏覽器擋下，請按上方按鈕。</p>
 </main>
 <script>
 (function(){
@@ -31,6 +24,7 @@ var text=params.get('text')||params.get('q')||params.get('query')||'';
 var box=document.getElementById('text');
 var statusEl=document.getElementById('status');
 box.textContent=text||'（沒有收到文字）';
+if(!text){statusEl.textContent='沒有收到文字';}
 function syncCopy(){
 var ta=document.createElement('textarea');
 ta.value=text;ta.setAttribute('readonly','');
@@ -42,26 +36,19 @@ try{ok=document.execCommand('copy');}catch(e){ok=false;}
 document.body.removeChild(ta);
 return ok;
 }
-function copyText(){
-if(!text){statusEl.textContent='沒有可複製的文字。';return;}
-if(syncCopy()){statusEl.textContent='已複製到剪貼簿。';return;}
+var going=false;
+function go(){location.href='https://muse.ai/chat';}
+document.addEventListener('click',function(){
+if(!text||going){return;}
+going=true;
+if(syncCopy()){statusEl.textContent='已複製到剪貼簿，正在開啟 Muse…';go();return;}
 if(navigator.clipboard&&navigator.clipboard.writeText){
 statusEl.textContent='正在複製…';
-navigator.clipboard.writeText(text).then(function(){statusEl.textContent='已複製到剪貼簿。';}).catch(function(){statusEl.textContent='自動複製失敗，請長按上方文字手動複製。';});
+navigator.clipboard.writeText(text).then(function(){statusEl.textContent='已複製到剪貼簿，正在開啟 Muse…';go();}).catch(function(){statusEl.textContent='複製失敗，正在開啟 Muse…';go();});
 }else{
-statusEl.textContent='自動複製失敗，請長按上方文字手動複製。';
+statusEl.textContent='複製失敗，正在開啟 Muse…';go();
 }
-}
-var redirectTimer=null;
-document.getElementById('copy').addEventListener('click',function(){
-if(redirectTimer){clearTimeout(redirectTimer);redirectTimer=null;}
-copyText();
 });
-document.getElementById('open').addEventListener('click',copyText);
-copyText();
-if(text){
-redirectTimer=setTimeout(function(){location.href='https://muse.ai/chat';},800);
-}
 })();
 </script>
 </body>
