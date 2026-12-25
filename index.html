@@ -37,7 +37,10 @@ document.body.removeChild(ta);
 return ok;
 }
 var going=false;
-function go(){location.href='https://muse.ai/chat';}
+function go(){
+history.back();
+setTimeout(function(){location.href='https://muse.ai/chat';},350);
+}
 document.addEventListener('click',function(){
 if(!text||going){return;}
 going=true;
