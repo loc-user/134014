@@ -30,25 +30,29 @@ var text=params.get('text')||params.get('q')||params.get('query')||'';
 var box=document.getElementById('text');
 var status=document.getElementById('status');
 box.textContent=text||'（沒有收到文字）';
-function copyText(){
-if(!text){status.textContent='沒有可複製的文字。';return Promise.resolve(false);}
-if(navigator.clipboard&&navigator.clipboard.writeText){
-return navigator.clipboard.writeText(text).then(function(){status.textContent='已複製到剪貼簿。';return true;}).catch(function(){return fallbackCopy();});
-}
-return Promise.resolve(fallbackCopy());
-}
-function fallbackCopy(){
+function syncCopy(){
 var ta=document.createElement('textarea');
-ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+ta.value=text;ta.setAttribute('readonly','');
+ta.style.position='fixed';ta.style.opacity='0';
 document.body.appendChild(ta);ta.select();
+ta.setSelectionRange(0,ta.value.length);
 var ok=false;
 try{ok=document.execCommand('copy');}catch(e){ok=false;}
 document.body.removeChild(ta);
-status.textContent=ok?'已複製到剪貼簿。':'自動複製失敗，請長按上方文字手動複製。';
 return ok;
 }
+function copyText(){
+if(!text){status.textContent='沒有可複製的文字。';return;}
+if(syncCopy()){status.textContent='已複製到剪貼簿。';return;}
+if(navigator.clipboard&&navigator.clipboard.writeText){
+status.textContent='正在複製…';
+navigator.clipboard.writeText(text).then(function(){status.textContent='已複製到剪貼簿。';}).catch(function(){status.textContent='自動複製失敗，請長按上方文字手動複製。';});
+}else{
+status.textContent='自動複製失敗，請長按上方文字手動複製。';
+}
+}
 document.getElementById('copy').addEventListener('click',copyText);
-document.getElementById('open').addEventListener('click',function(){copyText();});
+document.getElementById('open').addEventListener('click',copyText);
 copyText();
 </script>
 </body>
