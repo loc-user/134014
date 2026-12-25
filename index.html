@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>複製選字並開啟 Muse</title>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:24px 16px;background:#f6f7f9;color:#1a1a1a}
+main{max-width:640px;margin:0 auto}
+h1{font-size:20px;margin:0 0 16px}
+#text{background:#fff;border:1px solid #d8dce2;border-radius:12px;padding:16px;font-size:18px;line-height:1.6;white-space:pre-wrap;word-break:break-word;min-height:48px}
+#status{min-height:24px;margin:12px 2px;color:#256b3a;font-size:15px}
+.big{display:block;width:100%;box-sizing:border-box;text-align:center;text-decoration:none;background:#1a1a1a;color:#fff;font-size:20px;font-weight:700;padding:18px 16px;border-radius:14px;border:0;cursor:pointer}
+.sub{display:block;width:100%;box-sizing:border-box;margin-top:12px;text-align:center;background:#fff;color:#1a1a1a;font-size:17px;padding:14px 16px;border-radius:14px;border:1px solid #c9ced6;cursor:pointer}
+.hint{margin-top:16px;color:#5b6472;font-size:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<main>
+<h1>選取的文字</h1>
+<div id="text"></div>
+<p id="status" role="status"></p>
+<a class="big" id="open" href="https://muse.ai/chat">複製並開啟 Muse</a>
+<button class="sub" id="copy" type="button">只複製</button>
+<p class="hint">開啟 Muse 後，貼上即可送出。若自動複製被瀏覽器擋下，請按上方按鈕再複製一次。</p>
+</main>
+<script>
+var params=new URLSearchParams(location.search);
+var text=params.get('text')||params.get('q')||params.get('query')||'';
+var box=document.getElementById('text');
+var status=document.getElementById('status');
+box.textContent=text||'（沒有收到文字）';
+function copyText(){
+if(!text){status.textContent='沒有可複製的文字。';return Promise.resolve(false);}
+if(navigator.clipboard&&navigator.clipboard.writeText){
+return navigator.clipboard.writeText(text).then(function(){status.textContent='已複製到剪貼簿。';return true;}).catch(function(){return fallbackCopy();});
+}
+return Promise.resolve(fallbackCopy());
+}
+function fallbackCopy(){
+var ta=document.createElement('textarea');
+ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+document.body.appendChild(ta);ta.select();
+var ok=false;
+try{ok=document.execCommand('copy');}catch(e){ok=false;}
+document.body.removeChild(ta);
+status.textContent=ok?'已複製到剪貼簿。':'自動複製失敗，請長按上方文字手動複製。';
+return ok;
+}
+document.getElementById('copy').addEventListener('click',copyText);
+document.getElementById('open').addEventListener('click',function(){copyText();});
+copyText();
+</script>
+</body>
+</html>
