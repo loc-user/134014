@@ -1,10 +1,11 @@
 const CACHE = "thermo-pwa-v2";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./data.json"];
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./data.json"];
+const OPTIONAL = ["./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
     caches.open(CACHE)
-      .then((c) => c.addAll(SHELL).catch(() => c.add("./index.html")))
+      .then(async (c) => { await c.addAll(SHELL).catch(() => c.add("./index.html")); await Promise.all(OPTIONAL.map((u) => c.add(u).catch(() => {}))); })
       .then(() => self.skipWaiting())
   );
 });
