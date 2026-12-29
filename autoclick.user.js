@@ -1,46 +1,21 @@
 // ==UserScript==
-// @name         中轉自動複製測試
-// @version      2.0.2
-// @description  GM 剪貼簿＋連結點擊跳轉，避免 Safari 開啟確認
+// @name         中轉自動點擊
+// @version      2.1.0
+// @description  中轉頁載入後自動點擊畫面，複製選字並開啟 Muse（GM 剪貼簿路線實測不通，回歸此版）
 // @match        https://loc-user.github.io/134014/*
 // @run-at       document-end
-// @grant        GM_setClipboard
-// @grant        GM.setClipboard
+// @grant        none
 // ==/UserScript==
 
 (function () {
   'use strict';
-  var p = new URLSearchParams(location.search);
-  var text = p.get('text') || p.get('q') || p.get('query') || '';
-  if (!text) return;
-  var box = document.createElement('div');
-  box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:24px;z-index:99999;background:#111;color:#fff;padding:14px;border-radius:12px;font:16px -apple-system,sans-serif;text-align:center';
-  box.textContent = '複製測試中…';
-  document.body.appendChild(box);
-  function jump() {
-    var a = document.createElement('a');
-    a.href = 'hatch://chat';
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-  }
-  function done(layer) {
-    box.textContent = '已複製（' + layer + '），2 秒後開啟 Muse…';
-    setTimeout(jump, 2000);
-  }
-  function fail(msg) { box.textContent = '自動複製失敗：' + msg + '，請點畫面手動複製'; }
-  var fn = (typeof GM !== 'undefined' && GM.setClipboard) ? GM.setClipboard
-         : (typeof GM_setClipboard === 'function') ? GM_setClipboard : null;
-  if (fn) {
-    try {
-      var r = fn(text);
-      if (r && typeof r.then === 'function') {
-        r.then(function () { done('GM.setClipboard'); }, function (e) { fail('GM 拒絕：' + e); });
-      } else {
-        done('GM_setClipboard 無型別');
-      }
-      return;
-    } catch (e) { fail('GM 例外：' + e.message); return; }
-  }
-  fail('GM 剪貼簿 API 不存在');
+  setTimeout(function () {
+    var x = Math.floor(Math.random() * window.innerWidth);
+    var y = Math.floor(Math.random() * window.innerHeight);
+    var el = document.elementFromPoint(x, y) || document.body;
+    var t = new Touch({ identifier: Date.now(), target: el, clientX: x, clientY: y });
+    el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [t], targetTouches: [t], changedTouches: [t] }));
+    el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], targetTouches: [], changedTouches: [t] }));
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: x, clientY: y }));
+  }, 0);
 })();
