@@ -1,10 +1,11 @@
 // ==UserScript==
 // @name         中轉自動複製測試
-// @version      2.0.0
-// @description  GM_setClipboard 優先複製選字，成功後開啟 Muse；失敗顯示層級
+// @version      2.0.1
+// @description  GM_setClipboard 無型別參數＋延遲跳轉測試
 // @match        https://loc-user.github.io/134014/*
 // @run-at       document-end
 // @grant        GM_setClipboard
+// @grant        GM.setClipboard
 // ==/UserScript==
 
 (function () {
@@ -17,29 +18,23 @@
   box.textContent = '複製測試中…';
   document.body.appendChild(box);
   function done(layer) {
-    box.textContent = '已複製（' + layer + '），開啟 Muse…';
-    setTimeout(function () { location.href = 'hatch://chat'; }, 900);
+    box.textContent = '已複製（' + layer + '），2 秒後開啟 Muse…';
+    setTimeout(function () { location.href = 'hatch://chat'; }, 2000);
   }
   function fail(msg) { box.textContent = '自動複製失敗：' + msg + '，請點畫面手動複製'; }
-  // 第一層：GM_setClipboard（管理器代寫，理論上免手勢）
-  if (typeof GM_setClipboard === 'function') {
+  // 優先 GM.setClipboard（Promise 版），其次 GM_setClipboard，皆不帶型別參數
+  var fn = (typeof GM !== 'undefined' && GM.setClipboard) ? GM.setClipboard
+         : (typeof GM_setClipboard === 'function') ? GM_setClipboard : null;
+  if (fn) {
     try {
-      var r = GM_setClipboard(text, 'text');
+      var r = fn(text);
       if (r && typeof r.then === 'function') {
-        r.then(function () { done('GM_setClipboard'); }, function (e) { layer2('GM 拒絕：' + e); });
+        r.then(function () { done('GM.setClipboard'); }, function (e) { fail('GM 拒絕：' + e); });
       } else {
-        done('GM_setClipboard');
+        done('GM_setClipboard 無型別');
       }
       return;
-    } catch (e) { layer2('GM 例外：' + e.message); return; }
+    } catch (e) { fail('GM 例外：' + e.message); return; }
   }
-  layer2('GM_setClipboard 不存在');
-  // 第二層：navigator.clipboard（頁面 API，通常需手勢）
-  function layer2(why) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { done('navigator.clipboard'); }, function (e) { fail(why + '；clipboard 拒絕：' + e.name); });
-    } else {
-      fail(why + '；無 clipboard API');
-    }
-  }
+  fail('GM 剪貼簿 API 不存在');
 })();
