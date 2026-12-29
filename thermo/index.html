@@ -5,82 +5,203 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>後陽台溫濕度</title>
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="後陽台溫濕">
 <style>
+:root{
+  --bg:#eef2f0;--panel:#ffffff;--surface:#f8faf9;--text:#12211b;--dim:#5c6f68;
+  --border:#d5ded9;--accent:#0a7d5c;--signal:#0a7d5c;--on-accent:#ffffff;
+  --temp:#c77400;--hum:#0277bd;--danger:#c62828;
+  --lg0:#0e9f6e;--lg1:#c98a00;--lg2:#dd6b00;--lg3:#e63300;
+  --aqi0:#16a34a;--aqi1:#ca8a04;--aqi2:#ea580c;--aqi3:#dc2626;--aqi4:#9333ea;--aqi5:#be123c;
+  --mask1:#a16207;--mask2:#c2410c;--mask3:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0b1116;--panel:#121a21;--surface:#10181f;--text:#e6f0ea;--dim:#93a5b1;
+    --border:#22303a;--accent:#34d399;--signal:#34d399;--on-accent:#06231a;
+    --temp:#f5a524;--hum:#38bdf8;--danger:#f87171;
+    --lg0:#1db584;--lg1:#ffc21c;--lg2:#f07d00;--lg3:#ff3d00;
+    --mask1:#facc15;--mask2:#fb923c;--mask3:#f87171;
+  }
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0b1220;color:#e8eef7;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;padding:14px;max-width:860px;margin:0 auto}
-.card{background:#111a2c;border:1px solid #1e2c47;border-radius:18px;padding:16px;margin-bottom:14px}
-.status{display:flex;align-items:center;gap:10px;font-size:14px;color:#9fb2cc;white-space:nowrap}
-.status .sp{flex:1}
-.bars{display:inline-flex;align-items:flex-end;gap:2px}
-.bars i{width:4px;background:#33465f;border-radius:1px;display:block}
-.bars i.on{background:#5ec8a0}
-h1{font-size:26px;margin:34px 0 4px}
-.big{display:flex;gap:22px;align-items:baseline;flex-wrap:wrap}
-.big .t{font-size:64px;font-weight:700;line-height:1.05}
-.big .h{font-size:64px;font-weight:700;line-height:1.05;color:#7cc4ff}
-.badge{border:1px solid #2c4a73;color:#9fd0ff;border-radius:999px;padding:3px 12px;font-size:14px}
-.alert{border:1.5px solid #e5484d;background:#2a1016;color:#ff6b6f;border-radius:14px;padding:12px 16px;font-size:clamp(15px,4.6vw,22px);font-weight:700;margin-top:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.advice{margin-top:14px;font-size:clamp(15px,4.6vw,22px);font-weight:600;color:#cfe3ff}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.col{background:#0e1728;border:1px solid #1e2c47;border-radius:14px;padding:12px}
-.col .lab{color:#9fb2cc;font-size:14px}
-.col .val{font-size:30px;font-weight:700;margin-top:4px}
-.air{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-.aircard{background:#0e1728;border:1px solid #1e2c47;border-radius:14px;padding:12px 8px;text-align:center;position:relative;min-height:118px;display:flex;flex-direction:column}
-.aircard .name{color:#c7d5ea;font-size:16px;text-align:left;padding-left:6px}
-.aircard .num{flex:1;display:flex;align-items:center;justify-content:center;font-size:clamp(30px,9vw,44px);font-weight:800;line-height:1}
-.aircard .unit{text-align:right;color:#8fa3bf;font-size:13px;padding-right:4px}
-.summary{margin-top:14px;font-size:clamp(15px,4.6vw,22px);font-weight:600}
-h2{font-size:20px;margin-bottom:10px}
-.hourly{display:grid;grid-template-columns:repeat(8,1fr);text-align:center;gap:2px}
-.hourly .temp{color:hsl(210,40%,69%);font-weight:600}
-.hourly .ico{font-size:22px;margin:4px 0}
-.hourly .hr{font-weight:700}
-.hourly .fade{opacity:.22}
-.stage{position:relative;margin-top:12px;background:linear-gradient(180deg,#10264a,#0d1c38);border-radius:14px;overflow:hidden;touch-action:none}
-.stage canvas{display:block;width:100%}
-.tip{position:absolute;background:#0a1424ee;border:1px solid #2c6ea8;border-radius:12px;padding:8px 14px;font-size:18px;font-weight:700;pointer-events:none;display:none;white-space:nowrap}
-.tip .tt{display:block;text-align:right;color:#9fb2cc;font-size:14px;font-weight:500}
-.band{position:relative;height:10px;border-radius:5px;margin:26px 2px 18px;background:linear-gradient(90deg,#4b2a85,#3a2a7a 12%,#7a4a9e 22%,#f59e0b 30%,#fde68a 50%,#f59e0b 68%,#dc4a1e 76%,#3a2a7a 88%,#4b2a85)}
-.sun{position:absolute;font-size:20px;line-height:1;transform:translateX(-50%)}
-.sun.up{bottom:8px}.sun.down{top:8px}
-.chance{display:grid;grid-template-columns:repeat(8,1fr);text-align:center;color:#a8d8f0;margin-top:8px}
-.week .row{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:10px 0;border-top:1px solid #1e2c47;align-items:center}
-.week .d{font-weight:700}.week .hl{font-size:15px}.week .hi{color:#f5a623}.week .lo{color:#5eb1ef}
-.week .bar{height:12px;background:#1a2942;border-radius:6px;position:relative;margin-top:6px;overflow:hidden}
-.week .bar i{position:absolute;top:0;bottom:0;background:#1f8ac0;border-radius:6px}
-.week .bar b{position:absolute;top:0;bottom:0;background:#8a6d1f;border-radius:6px}
-.headline{font-size:18px;font-weight:700;margin-bottom:6px}
-.ranges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.ranges button{background:#16233c;color:#c7d5ea;border:1px solid #2c4a73;border-radius:999px;padding:5px 14px;font-size:14px;cursor:pointer}
-.ranges button.on{background:#1f4d7a;color:#fff}
-.src{color:#7d90ad;font-size:13px;margin-top:10px;line-height:1.6}
-.src a{color:#7cc4ff}
-.err{color:#ff9c9f}
-@media(max-width:480px){.big .t,.big .h{font-size:52px}.week .row{grid-template-columns:84px 1fr}}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+.wrap{max-width:1024px;margin:0 auto;padding:20px 16px 56px}
+.mono{font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px}
+@media(min-width:640px){.card{padding:24px}}
+.mt5{margin-top:20px}.mt7{margin-top:28px}.mt8{margin-top:32px}
+/* 主卡 */
+.status{display:flex;justify-content:space-between;align-items:center;white-space:nowrap;font-size:11px;color:var(--dim)}
+@media(min-width:640px){.status{font-size:12px}}
+.status .left{display:flex;align-items:center;gap:10px}
+.title-row{display:flex;justify-content:space-between;align-items:center;margin:32px 0 10px}
+.title-row h1{font-size:20px;font-weight:700;letter-spacing:.02em;display:flex;align-items:baseline;gap:6px}
+.title-row .model{font-size:10px;color:var(--dim);opacity:.7;font-weight:400}
+.badge{display:inline-flex;align-items:center;gap:2px;border:1px solid;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:600}
+.badge .emo{font-size:19px;line-height:1}
+.big{display:grid;grid-template-columns:1fr 1px 1fr;gap:12px;align-items:center;text-align:center}
+.big .divider{width:1px;height:68px;background:var(--border);justify-self:center}
+@media(min-width:640px){.big .divider{height:96px}}
+.big .num{font-weight:700;line-height:1.1;font-size:clamp(2.6rem,12vw,8.5rem)}
+.big .unit{margin-left:4px;opacity:.8;font-size:clamp(1.1rem,5vw,3.2rem);background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0}
+.big .t{color:var(--temp)}.big .h{color:var(--hum)}
+.big-sub{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--dim)}
+.big-sub button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0}
+/* 紅警/建議 */
+.alert{border:1px solid var(--danger);background:color-mix(in srgb,var(--danger) 12%,var(--panel));color:var(--danger);
+  border-radius:12px;padding:16px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:clamp(14px,4.6vw,32px)}
+@media(min-width:640px){.alert{padding:20px}}
+.advice{border:1px solid color-mix(in srgb,#38bdf8 28%,transparent);background:color-mix(in srgb,#38bdf8 12%,var(--panel));
+  border-radius:12px;padding:16px}
+.advice .main{font-size:26px;font-weight:700;line-height:1.3}
+@media(min-width:640px){.advice .main{font-size:32px}}
+.advice .sub{margin-top:10px;font-size:15px;color:var(--dim)}
+@media(min-width:640px){.advice .sub{font-size:16px}}
+/* 對比欄 */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;align-items:stretch}
+.col{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 12px}
+.col .lab{font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.col .val{margin-top:10px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.col .aqi-num{font-size:28px;font-weight:700}
+@media(min-width:640px){.col .aqi-num{font-size:36px}}
+.pill{border-radius:999px;padding:4px 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.col .out-t{font-size:28px;font-weight:700}
+.col .out-h{font-size:22px;font-weight:600;color:var(--hum)}
+@media(min-width:640px){.col .out-h{font-size:30px}}
+/* 空氣三卡 */
+.air-pub{margin-top:16px;text-align:right;font-size:12px;color:var(--dim)}
+.air{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.aircard{position:relative;min-height:108px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 10px;display:flex;align-items:center;justify-content:center}
+@media(min-width:640px){.aircard{min-height:124px}}
+.aircard .name{position:absolute;left:10px;top:12px;font-size:13px;color:var(--dim)}
+.aircard .num{font-weight:700;line-height:1;font-size:clamp(28px,8.5vw,36px)}
+.aircard .unit{position:absolute;right:10px;top:calc(50% + 24px);font-size:11px;color:var(--dim)}
+.summary{margin-top:12px;border-top:1px solid var(--border);padding-top:10px;line-height:1.35;font-size:clamp(14px,4.6vw,32px)}
+.summary .mask{font-weight:600}
+.summary .nature{color:var(--dim)}
+/* 24h 區間條 */
+.range-row{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:13px}
+.range-row .c{text-align:center;font-weight:600}.range-row .r{text-align:right}
+.bar-track{position:relative;height:8px;border-radius:999px;background:var(--border);margin-top:10px}
+.bar-seg{position:absolute;top:0;bottom:0;border-radius:999px}
+.bar-dot{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);background:#fff;border:2px solid var(--panel);box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.hum-wrap{margin-top:24px}
+/* 逐時預報 */
+.hourly-wrap{max-width:420px;margin-left:auto;margin-right:auto}
+.date-nav{height:44px;display:flex;align-items:center;justify-content:center;gap:16px}
+.date-nav button{min-width:44px;height:40px;border-radius:999px;border:2px solid color-mix(in srgb,var(--accent) 60%,transparent);
+  background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-size:24px;font-weight:700;cursor:pointer;line-height:1}
+.date-nav button:disabled{opacity:.3;cursor:default}
+.date-nav .dlabel{font-size:16px;font-weight:600;min-width:110px;text-align:center}
+.hourly-card{background:#0f172a;border:1px solid rgba(148,163,184,.2);border-radius:16px;padding:12px 14px;color:#f8fafc}
+.hourly-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.hourly-head .t{font-size:15px;font-weight:600}
+.rain-pill{font-size:12px;border-radius:999px;border:1px solid rgba(56,189,248,.45);background:rgba(14,165,233,.2);padding:3px 10px;color:#e0f2fe;white-space:nowrap}
+.hgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;height:54px;text-align:center}
+.hgrid .temp{font-size:13px;font-weight:600;color:hsl(210,40%,69%)}
+.hgrid .ico{font-size:15px;line-height:1.2;margin:2px 0}
+.hgrid .ico.fade{opacity:.22}
+.hgrid .hr{font-size:11px;color:#94a3b8}
+.hgrid .hr.rainy{font-weight:600;color:#f8fafc}
+.stage{position:relative;height:128px;border-radius:10px;border:1px solid rgba(148,163,184,.1);background:rgba(2,6,23,.45);overflow:hidden;touch-action:none}
+.rain-col{position:absolute;top:0;bottom:0;border-left:1px solid rgba(147,197,253,.16)}
+.rain-col.edge{border-left:1.5px solid rgba(147,197,253,.65)}
+.drop{position:absolute;top:-22px;width:1.5px;border-radius:999px;background:linear-gradient(180deg,transparent,rgba(186,230,253,.95));animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(160px)}}
+.stage svg.line{position:absolute;inset:0;width:100%;height:100%}
+.band{position:absolute;left:0;right:0;bottom:11px;height:6px;border-radius:999px;opacity:.9;box-shadow:0 0 6px rgba(251,146,60,.22)}
+.halfsun{position:absolute;transform:translateX(-50%);pointer-events:none}
+.pointer-line{position:absolute;top:0;bottom:0;width:1px;background:rgba(56,189,248,.7);display:none;pointer-events:none}
+.pointer-dot{position:absolute;width:8px;height:8px;border-radius:50%;background:#020617;border:2px solid rgba(56,189,248,.8);transform:translate(-50%,-50%);display:none;pointer-events:none}
+.tip{position:absolute;top:8px;max-width:112px;border-radius:10px;border:1px solid rgba(56,189,248,.55);background:rgba(15,23,42,.94);
+  padding:5px 10px;box-shadow:0 4px 12px rgba(2,6,23,.45);text-align:center;display:none;pointer-events:none;transform:translateX(-50%);white-space:nowrap}
+.tip .tt{display:block;font-size:10px;color:#94a3b8}
+.tip .tv{font-size:12px;font-weight:600;color:#f8fafc}
+.chance{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;height:24px;margin-top:6px;text-align:center;font-size:11px;color:#94a3b8;align-items:center}
+.chance .rainy{font-weight:600;color:#bae6fd}
+.hourly-foot{margin-top:10px;text-align:right;font-size:11px;color:#94a3b8;line-height:1.6}
+.hourly-foot a{color:#7dd3fc}
+/* 一週簡報 */
+.week-head{display:flex;justify-content:space-between;align-items:baseline}
+.week-head .t{font-size:16px;font-weight:600}
+.week-head .src{font-size:12px;color:var(--dim)}
+.headline{margin-top:6px;font-size:16px;font-weight:600;line-height:1.6}
+.scale{display:grid;grid-template-columns:84px 1fr;gap:12px;margin-top:12px}
+.scale .ticks{display:flex;justify-content:space-between;font-size:10px;color:var(--dim)}
+.week .row{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:10px 0;align-items:center}
+.week .row+.row{border-top:1px solid var(--border)}
+.week .d{font-size:14px;font-weight:600}
+.week .d.today{color:var(--accent)}
+.week .hl{margin-top:4px;font-size:13px;color:var(--dim)}
+.week .hi{color:#f59e0b;font-weight:600}.week .lo{color:#38bdf8;font-weight:600}
+.week .line{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.week .bar{position:relative;height:10px;border-radius:999px;background:color-mix(in srgb,var(--border) 55%,transparent);margin-top:6px}
+.week .bar i{position:absolute;top:0;bottom:0;border-radius:999px}
+.week .bar .sunny{background:rgba(245,158,11,.45)}
+.week .bar .rainy{background:#0284c7}
+.week .bar .now{position:absolute;top:-3px;bottom:-3px;width:2px;border-radius:999px;background:var(--text)}
+/* 趨勢 */
+.trend-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px}
+.trend-head h2{font-size:20px;font-weight:700;letter-spacing:.02em}
+.ranges{display:flex;gap:6px;flex-wrap:wrap}
+.ranges button{min-height:44px;min-width:64px;border-radius:999px;padding:8px 16px;font-size:16px;border:0;cursor:pointer;background:var(--surface);color:var(--dim)}
+.ranges button.on{background:var(--accent);color:var(--on-accent);font-weight:500}
+.trend-card{margin-top:12px;background:var(--panel);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.trend-stats{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--border)}
+.trend-stats>div{padding:12px 16px}
+.trend-stats>div+div{border-left:1px solid var(--border)}
+.trend-stats .lab{font-size:12px;letter-spacing:.25em;color:var(--dim)}
+.trend-stats .val{font-size:36px;font-weight:700;line-height:1.15}
+.trend-stats .val .u{font-size:18px}
+.trend-stats .sub{font-size:14px;color:var(--dim)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;border-bottom:1px solid var(--border);padding:8px 16px;font-size:12px;color:var(--dim);align-items:center}
+.legend .sw{display:inline-block;width:16px;height:8px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.trend-chart{position:relative;padding:12px 8px}
+.trend-chart canvas{display:block;width:100%}
+.trend-tip{position:absolute;top:2px;transform:translateX(-50%);border:1px solid var(--border);background:var(--panel);border-radius:6px;padding:4px 8px;font-size:12px;white-space:nowrap;display:none;pointer-events:none}
+.trend-foot{border-top:1px solid var(--border);padding:8px 16px;font-size:12px;color:var(--dim)}
+/* 最近紀錄 */
+.recent h2{font-size:16px;font-weight:600;margin-bottom:8px}
+.recent .r{display:flex;justify-content:space-between;padding:7px 0;font-size:14px}
+.recent .r+.r{border-top:1px solid var(--border)}
+.recent .r .dim{color:var(--dim)}
+.err{color:var(--danger)}
+.offline{border:1px solid #d97706;background:color-mix(in srgb,#d97706 14%,var(--panel));color:#b45309;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;margin-bottom:14px}
 </style>
 </head>
 <body>
-<div id="app">載入中…</div>
+<div class="wrap" id="app">載入中…</div>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=(v,d=1)=>v==null||isNaN(v)?"—":Number(v).toFixed(d);
-const LG=["#1db954","#f5c518","#f07d0a","#f03a17"];
+const LG=["var(--lg0)","var(--lg1)","var(--lg2)","var(--lg3)"];
+const AQI_C=["var(--aqi0)","var(--aqi1)","var(--aqi2)","var(--aqi3)","var(--aqi4)","var(--aqi5)"];
 function grade(v,cuts){if(v==null)return null;for(let i=0;i<cuts.length;i++)if(v<=cuts[i])return i;return cuts.length}
 const pm25Grade=v=>grade(v,[12.4,30.4,50.4]);
 const pm10Grade=v=>grade(v,[30,75,190]);
-const o3Grade=v=>grade(v,[54,70,85]);
-const aqiGrade=v=>v==null?null:v<=50?0:v<=100?1:v<=150?2:3;
+const o3Grade=v=>grade(v,[54,70,85,105,125]);
+const aqiGrade=v=>v==null?null:v<=50?0:v<=100?1:v<=150?2:v<=200?3:v<=300?4:5;
 function dew(t,rh){if(t==null||rh==null||rh<=0)return null;const a=17.27,b=237.7,g=a*t/(b+t)+Math.log(rh/100);return b*g/(a-g)}
 function relTime(ms){if(!ms)return"";const m=Math.max(0,Math.round((Date.now()-ms)/60000));return m<1?"剛剛":m<60?m+" 分鐘前":Math.floor(m/60)+" 小時前"}
-function icon(desc,rainy){if(rainy||/雨/.test(desc||""))return"🌧️";if(/晴/.test(desc||""))return"☀️";if(/多雲/.test(desc||""))return"⛅";return"☁️"}
-let D=null,range="24h";
+function icon(desc,rainy){const s=desc||"";if(/雷/.test(s))return"⛈️";if(rainy||/雨/.test(s))return"🌧️";if(/霧/.test(s))return"🌫️";if(/晴/.test(s)&&/多雲/.test(s))return"⛅";if(/晴/.test(s))return"☀️";if(/多雲/.test(s))return"⛅";return"☁️"}
+const twTime=ms=>new Date(ms).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
+const twHM=ms=>new Date(ms).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour:"2-digit",minute:"2-digit",hour12:false});
+let D=null,range="24h",dayIdx=0,unitF=false;
 async function load(){
   try{
     const r=await fetch("data.json?ts="+Date.now(),{cache:"no-store"});
     if(!r.ok)throw new Error("HTTP "+r.status);
-    D=await r.json();render();
+    D=await r.json();D._fromCache=r.headers.get("X-Thermo-From-Cache")==="1"||!navigator.onLine;render();
   }catch(e){$("#app").innerHTML='<div class="card err">數據載入失敗（'+esc(e.message)+'），稍後再試。</div>'}
 }
 function advice(){
@@ -97,13 +218,13 @@ function advice(){
   }
   const dpIn=dew(L.temperatureC,L.humidityPct),dpOut=dew(O.tempC,O.humidityPct);
   const aqi=D.air?D.air.aqi:null;
-  if(aqi!=null&&aqi>100)return{advice:"建議關窗（空氣品質不佳）"};
+  if(aqi!=null&&aqi>100)return{main:"建議關窗",sub:"空氣品質不佳"};
   if(dpIn!=null&&dpOut!=null){
-    if(dpOut>dpIn+0.5)return{advice:"建議關窗（戶外較潮）"};
-    if(dpOut<dpIn-0.5)return{advice:"可開窗通風（戶外較乾）"};
-    return{advice:"開窗影響不大"};
+    if(dpOut>dpIn+0.5)return{main:"建議關窗",sub:"戶外露點較高，開窗會更潮"};
+    if(dpOut<dpIn-0.5)return{main:"可開窗通風",sub:"戶外較乾"};
+    return{main:"開窗影響不大",sub:"室內外露點接近"};
   }
-  return{advice:""};
+  return{main:"",sub:""};
 }
 function summary(){
   const A=D.air;if(!A)return"";
@@ -112,118 +233,360 @@ function summary(){
   if(/PM|懸浮/.test(A.pollutant||"")&&ga!=null)maskG=Math.max(maskG??0,ga);
   if(g10!=null&&g10>=2)maskG=Math.max(maskG??0,g10);
   const mask=maskG==null?"":maskG<=1?"敏感者配戴口罩":maskG===2?"建議配戴口罩":"必須配戴口罩";
-  const worst=Math.max(g25??0,g10??0,go3??0,ga??0);
+  const worst=Math.max(g25??0,g10??0,Math.min(go3??0,3),Math.min(ga??0,3));
   const act=worst<=1?"可正常戶外活動":worst===2?"敏感者減少戶外活動":"減少戶外活動";
   let nature="";
   if(A.pm25!=null&&A.pm10!=null&&!(A.pm25<=12.4&&A.pm10<=30)){
     const ratio=A.pm10>0?A.pm25/A.pm10:1;
     nature=ratio>=0.55?"細顆粒為主，燃燒／霧霾型":ratio<=0.35?"粗顆粒揚塵型（沙塵／營建）":"細粗顆粒混合";
   }
-  const maskColor=ga!=null?LG[ga]:"#e8eef7";
-  return esc(act)+' · <span style="color:'+maskColor+'">'+esc(mask)+"</span>"+(nature?" · "+esc(nature):"");
+  const maskColor=ga==null?"inherit":ga<=1?"var(--mask1)":ga===2?"var(--mask2)":"var(--mask3)";
+  return esc(act)+' · <span class="mask" style="color:'+maskColor+'">'+esc(mask)+"</span>"+(nature?' · <span class="nature">'+esc(nature)+"</span>":"");
 }
 function weekLine(day){
   const segs=(day.rainSegments||[]).filter(s=>s.endHour>6&&s.startHour<21);
   const chance=day.maxChancePct!=null?" · "+day.maxChancePct+"%":"";
   if(!segs.length){
     const desc=((day.hourly||[]).find(h=>h.hour>=9&&h.hour<=15)||{}).description||"";
-    return esc(desc||"無雨")+chance;
+    return icon(desc,false)+" "+esc(desc||"無雨")+chance;
   }
   const s=segs[0];
-  if(s.startHour<=6&&s.endHour>=21)return"全天雨"+chance;
-  if(s.startHour<=6)return s.endHour+"時雨停"+chance;
-  if(s.endHour>=21)return s.startHour+"時後雨"+chance;
-  return s.startHour+"–"+s.endHour+"時雨"+chance;
+  if(s.startHour<=6&&s.endHour>=21)return"🌧️ 全天雨"+chance;
+  if(s.startHour<=6)return"🌦️ "+s.endHour+"時雨停"+chance;
+  if(s.endHour>=21)return"🌦️ "+s.startHour+"時後雨"+chance;
+  return"🌦️ "+s.startHour+"–"+s.endHour+"時雨"+chance;
+}
+function mdLabel(k){return (+k.slice(5,7))+"/"+(+k.slice(8,10))}
+function headline(){
+  const days=D.rainDays||[];if(!days.length)return"";
+  const parts=[];
+  const today=days[0];
+  const seg=(today.rainSegments||[])[0];
+  if(seg&&seg.endHour>=21){
+    const next=days[1],ns=(next&&next.rainSegments||[])[0];
+    if(ns&&ns.startHour<=6)parts.push("雨至 "+mdLabel(next.dateKey)+" "+ns.endHour+"時");
+    else parts.push("雨至 "+mdLabel(today.dateKey)+" 夜");
+  }else if(seg)parts.push(seg.endHour+"時雨停");
+  for(let i=1;i<days.length;i++){
+    const s=(days[i].rainSegments||[]).find(x=>x.endHour>6&&x.startHour<21);
+    if(s){parts.push(mdLabel(days[i].dateKey)+" 再雨");break}
+  }
+  let coldest=null;
+  days.forEach(d=>{if(d.tempLowC!=null&&(!coldest||d.tempLowC<coldest.tempLowC))coldest=d});
+  if(coldest&&today.tempLowC!=null&&coldest.tempLowC<=today.tempLowC-3)
+    parts.push(mdLabel(coldest.dateKey)+" 轉涼 "+Math.round(coldest.tempLowC)+"°");
+  return parts.join(" · ");
+}
+function comfortOf(L){
+  const h=L.humidityPct,t=L.temperatureC;
+  if(h==null)return null;
+  if(h>70)return{emo:"💧",txt:"潮濕",c:"#ea580c"};
+  if(t!=null&&t>=28&&h>=65)return{emo:"🥵",txt:"悶熱",c:"#dc2626"};
+  if(h>=50&&h<=60&&t!=null&&t>=22&&t<=26)return{emo:"😊",txt:"舒適",c:"#16a34a"};
+  if(h>60)return{emo:"💦",txt:"偏潮",c:"#d97706"};
+  if(h<50)return{emo:"🌵",txt:"偏乾",c:"#d97706"};
+  if(t!=null&&t<18)return{emo:"🧥",txt:"偏冷",c:"#0284c7"};
+  if(t!=null&&t>26)return{emo:"☀️",txt:"偏熱",c:"#ea580c"};
+  return{emo:"🙂",txt:"尚可",c:"#0a7d5c"};
+}
+function batterySvg(pct){
+  const fill=pct==null?"var(--dim)":pct<15?"#dc2626":pct<30?"#d97706":"var(--accent)";
+  const w=pct==null?0:Math.max(0,Math.min(100,pct))/100*22;
+  return '<svg width="28" height="14" viewBox="0 0 28 14"><rect x="1" y="2" width="24" height="10" rx="2.5" fill="none" stroke="var(--dim)" stroke-width="1.2"/><rect x="26" y="5" width="2" height="4" rx="1" fill="var(--dim)"/><rect x="2.5" y="3.5" width="'+w+'" height="7" rx="1.5" fill="'+fill+'"/></svg>';
+}
+function btSvg(){
+  return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--hum)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>';
+}
+function barsSvg(rssi){
+  const on=rssi==null?0:rssi>=-65?4:rssi>=-75?3:rssi>=-85?2:rssi>=-95?1:0;
+  const hs=[4,7,10,13];
+  return '<svg width="20" height="14" viewBox="0 0 20 14">'+hs.map((h,i)=>
+    '<rect x="'+(i*5.2)+'" y="'+(14-h)+'" width="3.5" height="'+h+'" rx="1" fill="'+(i<on?"var(--signal)":"var(--border)")+'"/>').join("")+"</svg>";
+}
+function halfSun(up,color){
+  const rays=up
+    ?'<path d="M12 1v3M4.5 3.5l2 2M19.5 3.5l-2 2M1.5 10h3M19.5 10h3" stroke="'+color+'" stroke-width="1.9" stroke-linecap="round"/>'
+    :'<path d="M12 11v-3M4.5 8.5l2-2M19.5 8.5l-2-2M1.5 2h3M19.5 2h3" stroke="'+color+'" stroke-width="1.9" stroke-linecap="round" transform="translate(0,2)"/>';
+  const arc=up
+    ?'<path d="M7 10a5 5 0 0 1 10 0z" fill="'+color+'"/>'
+    :'<path d="M7 2a5 5 0 0 0 10 0z" fill="'+color+'"/>';
+  return '<svg width="24" height="12" viewBox="0 0 24 12">'+rays+arc+"</svg>";
+}
+function bandGradient(sr,sse){
+  const pct=m=>Math.max(0,Math.min(100,m/1440*100));
+  const stops=[
+    [0,"#3e1478"],[pct(sr-240),"#512494"],[pct(sr-120),"#6032a3"],[pct(sr-60),"#8a68bc"],
+    [pct(sr-25),"#c4b2dd"],[pct(sr-8),"#f6c391"],[pct(sr),"#fb923c"],[pct(sr+60),"#f9a83c"],
+    [pct(sr+180),"#fbc94e"],[50,"#fef3c7"],[pct(sse-180),"#fbc94e"],[pct(sse-60),"#f59e0b"],
+    [pct(sse),"#e85d0c"],[pct(sse+25),"#c96a5e"],[pct(sse+60),"#a97ba6"],[pct(sse+120),"#6032a3"],
+    [pct(sse+240),"#512494"],[100,"#3e1478"]];
+  let last=-1;
+  const css=stops.map(s=>{const p=Math.max(s[0],last+0.01);last=p;return s[1]+" "+p.toFixed(2)+"%"}).join(",");
+  return "linear-gradient(90deg in oklab,"+css+")";
 }
 function render(){
-  const L=D.latest||{},O=D.outdoor||{},A=D.air,today=(D.rainDays||[])[0]||{};
+  const L=D.latest||{},O=D.outdoor||{},A=D.air,days=D.rainDays||[];
+  const today=days[0]||{};
+  dayIdx=Math.max(0,Math.min(dayIdx,days.length-1));
+  const day=days[dayIdx]||{};
   const adv=advice();
-  const bars=[1,2,3,4].map(i=>{
-    const on=L.rssi!=null&&L.rssi>=-65-(4-i)*10;
-    return '<i class="'+(on?"on":"")+'" style="height:'+(4+i*3)+'px"></i>'}).join("");
-  const comfort=L.humidityPct==null?"":L.humidityPct>70?"潮濕":L.humidityPct>=50?"舒適":"乾燥";
-  const airCard=(name,val,unit,g)=>'<div class="aircard"><div class="name">'+name+'</div><div class="num" style="color:'+(g!=null?LG[g]:"#e8eef7")+'">'+(val==null?"—":Math.round(val))+'</div><div class="unit">'+unit+"</div></div>";
-  const hours=[0,3,6,9,12,15,18,21].map(h=>(today.hourly||[]).find(x=>x.hour===h)||{hour:h});
+  const comfort=comfortOf(L);
+  const thr=(D.settings&&D.settings.humidityThresholdPct)||70;
+  const tempDisp=L.temperatureC==null?null:unitF?L.temperatureC*9/5+32:L.temperatureC;
+  const airCard=(name,val,unit,g)=>'<div class="aircard"><div class="name">'+name+'</div><div class="num mono" style="color:'+(g!=null?(name.startsWith("臭氧")?AQI_C[g]:LG[g]):"inherit")+'">'+(val==null?"—":Math.round(val))+'</div><div class="unit mono">'+unit+"</div></div>";
+  const ga=A?aqiGrade(A.aqi):null;
+  /* 24h 區間 */
+  const h24=D.history24h||[];
+  const tVals=h24.map(p=>p.temperatureC).filter(v=>v!=null);
+  const hVals=h24.map(p=>p.humidityPct).filter(v=>v!=null);
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  const tLo=tVals.length?Math.min(...tVals):null,tHi=tVals.length?Math.max(...tVals):null,tAvg=avg(tVals);
+  const hLo=hVals.length?Math.min(...hVals):null,hHi=hVals.length?Math.max(...hVals):null,hAvg=avg(hVals);
+  const tPct=v=>Math.max(0,Math.min(100,(v-10)/25*100));
+  const rangeCard=tVals.length?
+    '<div class="card mt5"><div class="range-row mono"><span style="color:#38bdf8">▼ 最低 '+fmt(tLo)+'°</span><span class="c" style="color:'+(tAvg<22?"var(--hum)":"#f59e0b")+'">24h 均溫 '+fmt(tAvg)+'°</span><span class="r" style="color:#f87171">▲ 最高 '+fmt(tHi)+'°</span></div>'
+    +'<div class="bar-track"><div class="bar-seg" style="left:'+tPct(tLo)+"%;width:"+(tPct(tHi)-tPct(tLo))+'%;background:linear-gradient(90deg,#38bdf8,#f59e0b,#f87171)"></div>'
+    +(L.temperatureC!=null?'<div class="bar-dot" style="left:'+tPct(L.temperatureC)+'%"></div>':"")+"</div>"
+    +'<div class="hum-wrap"><div class="range-row mono"><span style="color:var(--dim)">▼ 最低 '+fmt(hLo,0)+'%</span><span class="c" style="color:var(--hum)">24h 均濕 '+fmt(hAvg,0)+'%</span><span class="r" style="color:var(--dim)">▲ 最高 '+fmt(hHi,0)+'%</span></div>'
+    +'<div class="bar-track"><div class="bar-seg" style="left:50%;width:10%;background:#34d399"></div>'
+    +'<div class="bar-seg" style="left:'+hLo+"%;width:"+(hHi-hLo)+'%;background:color-mix(in srgb,var(--hum) 35%,transparent)"></div>'
+    +(L.humidityPct!=null?'<div class="bar-dot" style="left:'+L.humidityPct+'%;background:#38bdf8"></div>':"")+"</div></div></div>":"";
+  /* 逐時 */
+  const blocks=[0,3,6,9,12,15,18,21].map(h=>{
+    const hs=(day.hourly||[]).filter(x=>x.hour>=h&&x.hour<h+3);
+    const rep=hs[0]||{hour:h};
+    const chance=hs.map(x=>x.precipChancePct).filter(v=>v!=null);
+    return{hour:h,temperatureC:rep.temperatureC,description:rep.description,rainy:hs.some(x=>x.rainy),
+      chance:chance.length?Math.max(...chance):null};
+  });
   let prevIcon=null;
-  const hourlyHtml=hours.map(h=>{
-    const ic=icon(h.description,h.rainy),fade=ic===prevIcon;prevIcon=ic;
-    return '<div><div class="temp">'+(h.temperatureC==null?"—":Math.round(h.temperatureC)+"°")+'</div><div class="ico'+(fade?" fade":"")+'">'+ic+'</div><div class="hr">'+String(h.hour).padStart(2,"0")+"時</div></div>"}).join("");
-  const chanceHtml=hours.map(h=>"<div>"+(h.precipChancePct==null?"—":h.precipChancePct+"%")+"</div>").join("");
-  const sr=today.sunriseMin,sse=today.sunsetMin;
-  const band='<div class="band">'+(sr!=null?'<span class="sun up" style="left:'+(sr/1440*100)+'%">🌅</span>':"")+(sse!=null?'<span class="sun down" style="left:'+(sse/1440*100)+'%">🌇</span>':"")+"</div>";
-  const weekHtml=(D.rainDays||[]).map(day=>{
-    const d=new Date(day.dateKey+"T00:00:00+08:00");
-    const label=(d.getMonth()+1)+"/"+d.getDate()+" 週"+"日一二三四五六"[d.getDay()];
-    const barsHtml=(day.rainSegments||[]).map(s=>'<i style="left:'+(s.startHour/24*100)+"%;width:"+((s.endHour-s.startHour)/24*100)+'%"></i>').join("");
-    return '<div class="row"><div><div class="d">'+label+'</div><div class="hl"><span class="hi">'+fmt(day.tempHighC,0)+'°</span> / <span class="lo">'+fmt(day.tempLowC,0)+'°</span></div></div><div><div>'+weekLine(day)+'</div><div class="bar">'+barsHtml+"</div></div></div>"}).join("");
-  const ranges=[["24h","24小時"],["7d","7天"],["30d","30天"],["90d","90天"],["1y","1年"],["all","全部"]];
+  const hgrid=blocks.map(b=>{
+    const ic=icon(b.description,b.rainy),fade=ic===prevIcon;prevIcon=ic;
+    return '<div><div class="temp mono">'+(b.temperatureC==null?"":Math.round(b.temperatureC)+"°")+'</div><div class="ico'+(fade?" fade":"")+'">'+ic+'</div><div class="hr mono'+(b.rainy?" rainy":"")+'">'+String(b.hour).padStart(2,"0")+"時</div></div>"}).join("");
+  const chanceRow=blocks.map(b=>'<div class="'+(b.rainy?"rainy":"")+'">'+(b.chance==null?"":b.chance+"%")+"</div>").join("");
+  const rainTier=c=>c==null||c<=20?0:c<=50?1:c<=70?2:3;
+  const tierBg=["transparent","rgba(56,189,248,.14)","rgba(37,99,235,.30)","linear-gradient(180deg,rgba(29,78,216,.52),rgba(14,165,233,.34))"];
+  const tierDrops=[0,3,7,14],tierOp=[0,.28,.55,.82],tierDur=[0,3.4,1.85,1.2];
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const rainCols=blocks.map((b,i)=>{
+    const t=rainTier(b.chance);
+    const edge=i>0&&rainTier(blocks[i-1].chance)===0&&t>0;
+    let drops="";
+    for(let k=0;k<tierDrops[t];k++){
+      drops+='<span class="drop" style="left:'+(rnd()*92+3)+"%;height:"+(6+rnd()*14)+"px;opacity:"+tierOp[t]+";animation-duration:"+tierDur[t]*(0.8+rnd()*0.5)+"s;animation-delay:-"+(rnd()*2)+'s"></span>';
+    }
+    return '<div class="rain-col'+(edge?" edge":"")+'" style="left:'+(i*12.5)+"%;width:12.5%;background:"+tierBg[t]+'">'+drops+"</div>";
+  }).join("");
+  const temps=blocks.filter(b=>b.temperatureC!=null);
+  let lineSvg="";
+  if(temps.length>1){
+    const lo=Math.min(...temps.map(b=>b.temperatureC)),hi=Math.max(...temps.map(b=>b.temperatureC));
+    const pts=blocks.map((b,i)=>{
+      if(b.temperatureC==null)return null;
+      const x=(i+.5)*12.5;
+      const y=hi===lo?74:92-(b.temperatureC-lo)/(hi-lo)*36;
+      return{x,y};
+    }).filter(Boolean);
+    lineSvg='<svg class="line" viewBox="0 0 100 128" preserveAspectRatio="none"><polyline points="'+pts.map(p=>p.x+","+p.y).join(" ")+'" fill="none" stroke="#c8a468" stroke-opacity=".5" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+  }
+  const sr=day.sunriseMin,sse=day.sunsetMin;
+  const band=(sr!=null&&sse!=null)
+    ?'<div class="band" style="background:'+bandGradient(sr,sse)+'"></div>'
+     +'<span class="halfsun" style="left:'+(sr/1440*100)+'%;bottom:15px">'+halfSun(true,"#fb923c")+"</span>"
+     +'<span class="halfsun" style="left:'+(sse/1440*100)+'%;bottom:1px">'+halfSun(false,"#ea580c")+"</span>":"";
+  const dayLabel=day.dateKey?(dayIdx===0?"今日 ":"")+(+day.dateKey.slice(5,7))+"/"+(+day.dateKey.slice(8,10)):"";
+  const seg0=(day.rainSegments||[])[0];
+  const rainPill=seg0?"🌧 "+String(seg0.startHour).padStart(2,"0")+"–"+seg0.endHour+"時"+(day.maxChancePct!=null?" · 最高 "+day.maxChancePct+"%":""):"無雨";
+  /* 一週 */
+  const now=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Taipei"}));
+  const nowPct=(now.getHours()*60+now.getMinutes())/1440*100;
+  const weekHtml=days.map((d,i)=>{
+    const dt=new Date(Date.UTC(+d.dateKey.slice(0,4),+d.dateKey.slice(5,7)-1,+d.dateKey.slice(8,10)));
+    const label=mdLabel(d.dateKey)+" 週"+"日一二三四五六"[dt.getUTCDay()];
+    let segs="",cursor=0;
+    (d.rainSegments||[]).forEach(s=>{
+      if(s.startHour>cursor)segs+='<i class="sunny" style="left:'+(cursor/24*100)+"%;width:"+((s.startHour-cursor)/24*100)+'%"></i>';
+      const op=s.maxChancePct==null?.55:s.maxChancePct>=70?.95:s.maxChancePct>=50?.7:.45;
+      segs+='<i class="rainy" style="left:'+(s.startHour/24*100)+"%;width:"+((s.endHour-s.startHour)/24*100)+"%;opacity:"+op+'"></i>';
+      cursor=Math.max(cursor,s.endHour);
+    });
+    if(cursor<24)segs+='<i class="sunny" style="left:'+(cursor/24*100)+"%;width:"+((24-cursor)/24*100)+'%"></i>';
+    if(i===0)segs+='<span class="now" style="left:'+nowPct+'%"></span>';
+    return '<div class="row"><div><div class="d mono'+(i===0?" today":"")+'">'+label+'</div><div class="hl mono"><span class="hi">'+fmt(d.tempHighC,0)+'°</span> / <span class="lo">'+fmt(d.tempLowC,0)+'°</span></div></div>'
+      +'<div><div class="line">'+weekLine(d)+'</div><div class="bar">'+segs+"</div></div></div>";
+  }).join("");
+  const ranges=[["24h","24 小時"],["7d","7 天"],["30d","30 天"],["90d","90 天"],["1y","1 年"],["all","全部"]];
+  const recent=h24.slice(-8).reverse().map(p=>
+    '<div class="r mono"><span class="dim">'+twTime(p.t)+'</span><span style="color:var(--temp)">'+fmt(p.temperatureC)+'°C</span><span style="color:var(--hum)">'+fmt(p.humidityPct,0)+"%</span></div>").join("");
   $("#app").innerHTML=
-  '<div class="card"><div class="status"><span>🔋 '+(L.batteryPct==null?"—":Math.round(L.batteryPct)+"%")+'</span><span>ᛒ</span><span class="bars">'+bars+'</span><span class="sp"></span><span>'+relTime(L.recordedAtMs)+'</span></div>'
-  +"<h1>後陽台</h1>"
-  +'<div class="big"><span class="t">'+fmt(L.temperatureC)+"°C</span>"+'<span class="h">'+fmt(L.humidityPct,0)+"%</span>"+(comfort?'<span class="badge">'+comfort+"</span>":"")+"</div>"
-  +(adv.alert?'<div class="alert">'+esc(adv.alert)+"</div>":adv.advice?'<div class="advice">'+esc(adv.advice)+"</div>":"")
-  +'<div class="cols"><div class="col"><div class="lab">AQI 空氣指標</div><div class="val" style="color:'+(A&&aqiGrade(A.aqi)!=null?LG[aqiGrade(A.aqi)]:"#e8eef7")+'">'+(A&&A.aqi!=null?A.aqi:"—")+' <span style="font-size:16px">'+esc(A?A.status||"":"")+'</span></div></div>'
-  +'<div class="col"><div class="lab">戶外 '+esc(O.description||"")+'</div><div class="val">'+fmt(O.tempC)+"°C / "+fmt(O.humidityPct,0)+"%</div></div></div>"
+  (D._fromCache?'<div class="offline">離線顯示最後數據'+(D.publishedAtMs?" · 發布 "+twTime(D.publishedAtMs):"")+"</div>":"")
+  +'<div class="card"><div class="status mono"><span class="left">'+batterySvg(L.batteryPct)+"<span>"+(L.batteryPct==null?"—":Math.round(L.batteryPct)+"%")+"</span>"+btSvg()+barsSvg(L.rssi)+'</span><span>'+relTime(L.recordedAtMs)+"</span></div>"
+  +'<div class="title-row"><h1>後陽台 <span class="model mono">LYWSD03MMC</span></h1>'
+  +(comfort?'<span class="badge" style="color:color-mix(in srgb,'+comfort.c+" 72%,var(--text));border-color:color-mix(in srgb,"+comfort.c+" 50%,transparent);background:color-mix(in srgb,"+comfort.c+' 18%,transparent)"><span class="emo">'+comfort.emo+"</span>"+comfort.txt+"</span>":"")
+  +"</div>"
+  +'<div class="big mono"><div class="t"><span class="num">'+fmt(tempDisp)+'</span><button class="unit" id="unitBtn" title="切換單位">°'+(unitF?"F":"C")+'</button></div><div class="divider"></div><div class="h"><span class="num">'+fmt(L.humidityPct)+'</span><span class="unit">%</span></div></div>'
+  +'<div class="big-sub mono"><button id="unitBtn2">'+(L.temperatureC==null?"—":fmt(unitF?L.temperatureC:L.temperatureC*9/5+32)+"°"+(unitF?"C":"F"))+' · 切換</button><span>%RH · 門檻 '+thr+"%</span></div>"
+  +"</div>"
+  +'<div class="card mt5">'
+  +(adv.alert?'<div class="alert">'+esc(adv.alert)+"</div>":adv.main?'<div class="advice"><div class="main">'+esc(adv.main)+"</div>"+(adv.sub?'<div class="sub">'+esc(adv.sub)+"</div>":"")+"</div>":"")
+  +'<div class="cols"><div class="col"><div class="lab">AQI空氣指標</div><div class="val mono"><span class="aqi-num" style="color:'+(ga!=null?AQI_C[ga]:"inherit")+'">'+(A&&A.aqi!=null?A.aqi:"—")+"</span>"
+  +(A&&A.status&&ga!=null?'<span class="pill" style="color:'+AQI_C[ga]+";background:color-mix(in srgb,"+AQI_C[ga]+' 14%,var(--panel))">● '+esc(A.status)+"</span>":"")+"</div></div>"
+  +'<div class="col"><div class="lab">戶外'+(O.description?" · "+esc(O.description):"")+'</div><div class="val mono"><span class="out-t">'+fmt(O.tempC)+"°C</span>"+'<span class="out-h">'+fmt(O.humidityPct,0)+"%</span></div></div></div>"
+  +(A?'<div class="air-pub mono">'+(A.publishedAtMs?twHM(A.publishedAtMs)+" 發布":"")+"</div>":"")
   +'<div class="air">'+airCard("PM2.5",A?A.pm25:null,"µg/m³",A?pm25Grade(A.pm25):null)+airCard("PM10",A?A.pm10:null,"µg/m³",A?pm10Grade(A.pm10):null)+airCard("臭氧 O₃",A?A.o3:null,"ppb",A?o3Grade(A.o3):null)+"</div>"
   +(A?'<div class="summary">'+summary()+"</div>":"")
   +"</div>"
-  +'<div class="card"><h2>逐時預報</h2><div class="hourly">'+hourlyHtml+'</div><div class="stage" id="stage"><canvas id="rainCv" height="170"></canvas><div class="tip" id="tip"></div></div>'+band+'<div class="chance">'+chanceHtml+"</div>"
-  +'<div class="src">'+esc(O.stationLabel||"戶外測站")+" "+(O.observedAtMs?new Date(O.observedAtMs).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false})+" 觀測":"")+" · 來源 "+(D.sources||[]).map(s=>'<a href="'+esc(s.url)+'">'+esc(s.title)+"</a>").join("、")+"</div></div>"
-  +'<div class="card week"><h2>一週天氣簡報</h2>'+weekHtml+"</div>"
-  +'<div class="card"><h2>陽台溫度趨勢</h2><div class="ranges">'+ranges.map(r=>'<button data-r="'+r[0]+'" class="'+(range===r[0]?"on":"")+'">'+r[1]+"</button>").join("")+'</div><canvas id="trendCv" height="200" style="width:100%"></canvas>'
-  +'<div class="src">數據發布 '+(D.publishedAtMs?new Date(D.publishedAtMs).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false}):"—")+" · 每約 10 分鐘更新</div></div>";
+  +rangeCard
+  +'<div class="hourly-wrap mt7"><div class="date-nav"><button id="dayPrev" '+(dayIdx<=0?"disabled":"")+'>‹</button><span class="dlabel">'+dayLabel+'</span><button id="dayNext" '+(dayIdx>=days.length-1?"disabled":"")+'>›</button></div>'
+  +'<div class="hourly-card"><div class="hourly-head"><span class="t">逐時預報</span><span class="rain-pill mono">'+rainPill+"</span></div>"
+  +'<div class="hgrid">'+hgrid+"</div>"
+  +'<div class="stage" id="stage">'+rainCols+lineSvg+band+'<div class="pointer-line" id="pline"></div><div class="pointer-dot" id="pdot"></div><div class="tip mono" id="tip"></div></div>'
+  +'<div class="chance mono">'+chanceRow+"</div>"
+  +'<div class="hourly-foot">'+esc(O.stationLabel||"戶外測站")+" "+(O.observedAtMs?twTime(O.observedAtMs)+" 觀測":"")+" · 來源 "+(D.sources||[]).map(s=>'<a href="'+esc(s.url)+'">'+esc(s.title)+"</a>").join("、")+"</div>"
+  +"</div></div>"
+  +'<div class="card week mt5"><div class="week-head"><span class="t">一週天氣簡報</span><span class="src">中央氣象署預報</span></div>'
+  +(headline()?'<div class="headline">'+esc(headline())+"</div>":"")
+  +'<div class="scale"><span></span><span class="ticks mono"><span>0</span><span>6</span><span>12</span><span>18</span><span>24時</span></span></div>'
+  +weekHtml+"</div>"
+  +'<div class="mt8"><div class="trend-head"><h2>陽台溫度趨勢</h2><div class="ranges">'+ranges.map(r=>'<button data-r="'+r[0]+'" class="'+(range===r[0]?"on":"")+'">'+r[1]+"</button>").join("")+"</div></div>"
+  +'<div class="trend-card"><div class="trend-stats" id="trendStats"></div>'
+  +'<div class="legend"><span><span class="sw" style="background:#e8890c"></span>平均溫度（左軸 °C）</span><span><span class="sw" style="background:#0284c7"></span>平均濕度（右軸 %）</span><span><span class="sw" style="background:rgba(22,163,74,.12);border:1px dashed #16a34a"></span>舒適區間</span><span>手指滑動曲線看該時刻溫濕度</span></div>'
+  +'<div class="trend-chart"><canvas id="trendCv" height="416"></canvas><div class="trend-tip mono" id="trendTip"></div></div>'
+  +'<div class="trend-foot mono" id="trendFoot"></div></div></div>'
+  +(recent?'<div class="card recent mt5"><h2>最近紀錄</h2>'+recent+"</div>":"");
+  const toggleUnit=()=>{unitF=!unitF;render()};
+  const ub=$("#unitBtn"),ub2=$("#unitBtn2");
+  if(ub)ub.onclick=toggleUnit;if(ub2)ub2.onclick=toggleUnit;
+  const dp=$("#dayPrev"),dn=$("#dayNext");
+  if(dp)dp.onclick=()=>{dayIdx--;render()};
+  if(dn)dn.onclick=()=>{dayIdx++;render()};
   document.querySelectorAll(".ranges button").forEach(b=>b.onclick=()=>{range=b.dataset.r;render()});
-  drawRain(today);drawTrend();
+  setupStage(day,blocks,temps);
+  drawTrend();
 }
-function drawRain(today){
-  const cv=$("#rainCv"),stage=$("#stage"),tip=$("#tip");if(!cv)return;
-  const W=stage.clientWidth,H=170;cv.width=W*2;cv.height=H*2;cv.style.height=H+"px";
-  const ctx=cv.getContext("2d");ctx.scale(2,2);
-  const hourly=today.hourly||[];
-  hourly.forEach(h=>{
-    if(h.rainy){ctx.fillStyle="rgba(31,90,160,.45)";ctx.fillRect(h.hour/24*W,0,W/24,H)}
-  });
-  const temps=hourly.filter(h=>h.temperatureC!=null);
-  if(temps.length){
-    const lo=Math.min(...temps.map(h=>h.temperatureC))-2,hi=Math.max(...temps.map(h=>h.temperatureC))+2;
-    ctx.strokeStyle="#c9a86a";ctx.lineWidth=2;ctx.beginPath();
-    temps.forEach((h,i)=>{const x=(h.hour+.5)/24*W,y=H-((h.temperatureC-lo)/(hi-lo))*(H-30)-15;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
-    ctx.stroke();
-  }
+function setupStage(day,blocks,temps){
+  const stage=$("#stage"),tip=$("#tip"),pline=$("#pline"),pdot=$("#pdot");
+  if(!stage)return;
+  const lo=temps.length?Math.min(...temps.map(b=>b.temperatureC)):0;
+  const hi=temps.length?Math.max(...temps.map(b=>b.temperatureC)):1;
   let dragging=false;
   function show(e){
     const rect=stage.getBoundingClientRect();
     const x=Math.min(Math.max(e.clientX-rect.left,0),rect.width);
-    const hour=Math.min(23,Math.floor(x/rect.width*24));
-    const h=hourly.find(v=>v.hour===hour);if(!h)return;
-    tip.innerHTML='<span class="tt">'+String(hour).padStart(2,"0")+':00</span>'+(h.temperatureC==null?"—":Math.round(h.temperatureC)+"°")+" · 💧 "+(h.precipChancePct==null?"—":h.precipChancePct+"%");
+    const idx=Math.min(7,Math.floor(x/rect.width*8));
+    const b=blocks[idx];if(!b)return;
+    const cx=(idx+.5)/8*rect.width;
+    const cy=b.temperatureC==null?64:(hi===lo?74:92-(b.temperatureC-lo)/(hi-lo)*36);
+    pline.style.display="block";pline.style.left=cx+"px";
+    pdot.style.display="block";pdot.style.left=cx+"px";pdot.style.top=cy+"px";
+    tip.innerHTML='<span class="tt">'+String(b.hour).padStart(2,"0")+':00</span><span class="tv">'+(b.temperatureC==null?"—":Math.round(b.temperatureC)+"°")+" · 💧"+(b.chance==null?"—":b.chance+"%")+"</span>";
     tip.style.display="block";
-    tip.style.left=Math.min(Math.max(x-60,4),rect.width-150)+"px";tip.style.top="14px";
+    tip.style.left=Math.min(Math.max(cx,rect.width*.14),rect.width*.86)+"px";
   }
   stage.addEventListener("pointerdown",e=>{dragging=true;stage.setPointerCapture(e.pointerId);show(e)});
   stage.addEventListener("pointermove",e=>{if(dragging)show(e)});
-  const hide=()=>{dragging=false;tip.style.display="none"};
+  const hide=()=>{dragging=false;tip.style.display="none";pline.style.display="none";pdot.style.display="none"};
   stage.addEventListener("pointerup",hide);stage.addEventListener("pointercancel",hide);
 }
-function drawTrend(){
-  const cv=$("#trendCv");if(!cv)return;
-  const W=cv.parentElement.clientWidth-32,H=200;cv.width=W*2;cv.height=H*2;cv.style.height=H+"px";
-  const ctx=cv.getContext("2d");ctx.scale(2,2);
-  let pts=[];
-  if(range==="24h")pts=(D.history24h||[]).map(p=>({t:p.t,v:p.temperatureC,h:p.humidityPct}));
-  else{const tr=(D.trend||{})[range];pts=tr?(tr.buckets||[]).map(b=>({t:b.startMs,v:b.tempAvg,h:b.humAvg})):[]}
-  pts=pts.filter(p=>p.v!=null);
-  if(!pts.length){ctx.fillStyle="#7d90ad";ctx.font="14px sans-serif";ctx.fillText("此範圍尚無數據",10,30);return}
-  const lo=Math.min(...pts.map(p=>p.v))-1,hi=Math.max(...pts.map(p=>p.v))+1;
-  const t0=pts[0].t,t1=pts[pts.length-1].t||t0+1;
-  ctx.strokeStyle="#f5a623";ctx.lineWidth=2;ctx.beginPath();
-  pts.forEach((p,i)=>{const x=(p.t-t0)/Math.max(1,t1-t0)*(W-16)+8,y=H-((p.v-lo)/(hi-lo))*(H-36)-18;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
-  ctx.stroke();
-  ctx.fillStyle="#9fb2cc";ctx.font="12px sans-serif";
-  ctx.fillText(hi.toFixed(0)+"°",8,16);ctx.fillText(lo.toFixed(0)+"°",8,H-6);
-  const f=ms=>new Date(ms).toLocaleDateString("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric"});
-  ctx.fillText(f(t0),8,H-6);const s=f(t1);ctx.fillText(s,W-ctx.measureText(s).width-8,H-6);
+function trendPoints(){
+  if(range==="24h")return(D.history24h||[]).map(p=>({t:p.t,v:p.temperatureC,h:p.humidityPct}));
+  const tr=(D.trend||{})[range];
+  return tr?(tr.buckets||[]).map(b=>({t:b.startMs,v:b.tempAvg,h:b.humAvg,vLo:b.tempMin,vHi:b.tempMax,hLo:b.humMin,hHi:b.humMax})):[];
 }
+function drawTrend(){
+  const cv=$("#trendCv"),stats=$("#trendStats"),foot=$("#trendFoot"),tip=$("#trendTip");
+  if(!cv)return;
+  const pts=trendPoints().filter(p=>p.v!=null||p.h!=null);
+  const thr=(D.settings&&D.settings.humidityThresholdPct)||70;
+  const vs=pts.map(p=>p.v).filter(v=>v!=null),hs=pts.map(p=>p.h).filter(v=>v!=null);
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  stats.innerHTML=
+    '<div><div class="lab">區間均溫</div><div class="val mono" style="color:var(--temp)">'+fmt(avg(vs))+'<span class="u">°C</span></div><div class="sub mono">'+(vs.length?fmt(Math.min(...vs))+" – "+fmt(Math.max(...vs))+"°C":"—")+"</div></div>"
+    +'<div><div class="lab">區間均濕</div><div class="val mono" style="color:var(--hum)">'+fmt(avg(hs),0)+'<span class="u">%</span></div><div class="sub mono">'+(hs.length?fmt(Math.min(...hs),0)+" – "+fmt(Math.max(...hs),0)+'% · <span style="color:var(--danger)">門檻 '+thr+"%</span>":"—")+"</div></div>";
+  foot.textContent=(D.totalCount?"累積 "+D.totalCount.toLocaleString()+" 筆":"")+(D.publishedAtMs?" · 數據發布 "+twTime(D.publishedAtMs):"")+" · 每約 10 分鐘更新";
+  const W=cv.parentElement.clientWidth-16,H=416;
+  const dpr=window.devicePixelRatio||1;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+"px";
+  const ctx=cv.getContext("2d");ctx.scale(dpr,dpr);
+  const dim=getComputedStyle(document.body).getPropertyValue("--dim")||"#5c6f68";
+  if(!pts.length){ctx.fillStyle=dim;ctx.font="14px sans-serif";ctx.fillText("此範圍尚無數據（待後端發布）",10,30);return}
+  const padL=38,padR=38,padT=18,padB=28;
+  const iw=W-padL-padR,ih=H-padT-padB;
+  let vLo=Math.min(22,...vs)-1,vHi=Math.max(26,...vs)+1;
+  if(vHi-vLo<6){const m=(vHi+vLo)/2;vLo=m-3;vHi=m+3}
+  const t0=pts[0].t,t1=pts[pts.length-1].t||t0+1;
+  const X=t=>padL+(t-t0)/Math.max(1,t1-t0)*iw;
+  const Yv=v=>padT+(vHi-v)/(vHi-vLo)*ih;
+  const Yh=h=>padT+(100-h)/100*ih;
+  /* 舒適帶 50-60% */
+  ctx.fillStyle="rgba(22,163,74,.07)";
+  ctx.fillRect(padL,Yh(60),iw,Yh(50)-Yh(60));
+  ctx.strokeStyle="#16a34a";ctx.setLineDash([4,4]);ctx.globalAlpha=.55;ctx.lineWidth=1;
+  [22,26].forEach(v=>{ctx.beginPath();ctx.moveTo(padL,Yv(v));ctx.lineTo(padL+iw,Yv(v));ctx.stroke()});
+  ctx.setLineDash([]);ctx.globalAlpha=1;
+  ctx.fillStyle="#16a34a";ctx.font="10px sans-serif";
+  ctx.fillText("舒適 22–26°C",padL+4,Yv(26)-4);
+  /* 門檻線 */
+  ctx.strokeStyle="#dc2626";ctx.setLineDash([6,4]);ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(padL,Yh(thr));ctx.lineTo(padL+iw,Yh(thr));ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle="#dc2626";ctx.font="11px sans-serif";
+  const thrTxt="門檻 "+thr+"%";
+  ctx.fillText(thrTxt,padL+iw-ctx.measureText(thrTxt).width-4,Yh(thr)-4);
+  /* 格線與軸 */
+  ctx.strokeStyle="rgba(122,138,147,.25)";ctx.setLineDash([3,3]);ctx.lineWidth=1;
+  ctx.font="12px sans-serif";
+  for(let i=0;i<=4;i++){
+    const v=vLo+(vHi-vLo)*i/4,y=Yv(v);
+    ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+iw,y);ctx.stroke();
+    ctx.fillStyle="#e8890c";ctx.fillText(v.toFixed(0)+"°",6,y+4);
+    const h=i*25;ctx.fillStyle="#0284c7";ctx.fillText(h+"%",padL+iw+8,Yh(h)+4);
+  }
+  ctx.setLineDash([]);
+  const fDay=ms=>new Date(ms).toLocaleDateString("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric"});
+  const fHM=ms=>new Date(ms).toLocaleTimeString("zh-TW",{timeZone:"Asia/Taipei",hour:"2-digit",minute:"2-digit",hour12:false});
+  ctx.fillStyle="#7a8a93";
+  ctx.fillText(range==="24h"?fHM(t0):fDay(t0),padL,H-8);
+  const endTxt=range==="24h"?fHM(t1):fDay(t1);
+  ctx.fillText(endTxt,padL+iw-ctx.measureText(endTxt).width,H-8);
+  /* 高低帶 + 線 */
+  function band(keyLo,keyHi,Y,color){
+    const bp=pts.filter(p=>p[keyLo]!=null&&p[keyHi]!=null);
+    if(bp.length<2)return;
+    const grad=ctx.createLinearGradient(0,padT,0,padT+ih);
+    grad.addColorStop(0,color+"52");grad.addColorStop(1,color+"0d");
+    ctx.fillStyle=grad;ctx.beginPath();
+    bp.forEach((p,i)=>{const x=X(p.t),y=Y(p[keyHi]);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+    bp.slice().reverse().forEach(p=>ctx.lineTo(X(p.t),Y(p[keyLo])));
+    ctx.closePath();ctx.fill();
+  }
+  function line(key,Y,color){
+    const lp=pts.filter(p=>p[key]!=null);
+    if(lp.length<2)return;
+    ctx.strokeStyle=color;ctx.lineWidth=3;ctx.lineJoin="round";ctx.lineCap="round";ctx.beginPath();
+    lp.forEach((p,i)=>{const x=X(p.t),y=Y(p[key]);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+    ctx.stroke();
+  }
+  band("vLo","vHi",Yv,"#e8890c");band("hLo","hHi",Yh,"#0284c7");
+  line("h",Yh,"#0284c7");line("v",Yv,"#e8890c");
+  let dragging=false;
+  function show(e){
+    const rect=cv.getBoundingClientRect();
+    const x=e.clientX-rect.left;
+    const t=t0+(x-padL)/iw*(t1-t0);
+    let best=pts[0],bd=Infinity;
+    pts.forEach(p=>{const d=Math.abs(p.t-t);if(d<bd){bd=d;best=p}});
+    tip.innerHTML=esc(twTime(best.t))+' · <span style="color:#e8890c">'+fmt(best.v)+'°</span> · <span style="color:#0284c7">'+fmt(best.h,0)+"%</span>";
+    tip.style.display="block";
+    tip.style.left=Math.min(Math.max(X(best.t),70),W-70)+"px";
+  }
+  cv.style.touchAction="none";
+  cv.addEventListener("pointerdown",e=>{dragging=true;cv.setPointerCapture(e.pointerId);show(e)});
+  cv.addEventListener("pointermove",e=>{if(dragging)show(e)});
+  const hide=()=>{dragging=false;tip.style.display="none"};
+  cv.addEventListener("pointerup",hide);cv.addEventListener("pointercancel",hide);
+}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(()=>load()).catch(()=>{})}
 load();setInterval(load,5*60*1000);
 </script>
 </body>
